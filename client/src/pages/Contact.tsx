@@ -12,8 +12,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { contactFormSchema, type ContactFormData } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import { MapPin, Clock, MessageCircle } from "lucide-react";
+import { MapPin, Clock, MessageCircle, Navigation } from "lucide-react";
 import { SiWhatsapp, SiInstagram, SiFacebook } from "react-icons/si";
+
+const GOOGLE_MAPS_LINK = "https://maps.app.goo.gl/oWMGp1h76as1g8JaA?g_st=ic";
 
 export default function Contact() {
   const { t, language } = useLanguage();
@@ -201,13 +203,36 @@ export default function Contact() {
                     {t.contact.addressTitle}
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-4">
                   <p className="text-muted-foreground">
                     {language === "ar" 
                       ? "المملكة العربية السعودية"
                       : "Saudi Arabia"
                     }
                   </p>
+                  <a
+                    href={GOOGLE_MAPS_LINK}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block"
+                  >
+                    <Button className="gap-2" data-testid="button-location">
+                      <Navigation className="w-4 h-4" />
+                      {language === "ar" ? "احصل على الاتجاهات" : "Get Directions"}
+                    </Button>
+                  </a>
+                  <div className="mt-4 rounded-lg overflow-hidden border">
+                    <iframe
+                      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3578.8426!2d50.0!3d26.4!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjbCsDI0JzAwLjAiTiA1MMKwMDAnMDAuMCJF!5e0!3m2!1sen!2s!4v1"
+                      width="100%"
+                      height="200"
+                      style={{ border: 0 }}
+                      allowFullScreen
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      title="Hala Chalet Location"
+                    />
+                  </div>
                 </CardContent>
               </Card>
 
