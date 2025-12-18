@@ -1,0 +1,272 @@
+Prompt: Build a Dual-Language Hotel Services Website (EN/AR)
+
+Build a production-ready, mobile-first hotel services + reservation website with Arabic/English (RTL/LTR) support. Use a modern stack (recommended: Next.js + TypeScript + Tailwind CSS), with a backend (Next.js API routes or Express) and a database (SQLite/Postgres). The website must be responsive and optimized for mobile users.
+
+1) Core Pages & Sections
+
+Public website
+
+Home page: hero, service highlights, CTA “Book Now”
+
+Gallery page: explore pictures (grid + lightbox + category filters)
+
+Booking page (reservation form)
+
+Feedback page (send feedback + rating)
+
+Contact page: buttons/links for WhatsApp, Instagram, Facebook + contact form
+
+Terms & Conditions page (EN/AR)
+
+Privacy Policy page (basic)
+
+Admin dashboard (protected login)
+
+View reservations list (filters: date, status, booking type)
+
+View reservation details (including uploaded payment certificate)
+
+Approve / Reject reservations
+
+Manage gallery (upload images, add captions EN/AR, categories)
+
+Manage Terms & Conditions content (EN/AR)
+
+2) Languages (Arabic + English)
+
+Add language switcher EN / AR visible in header.
+
+Arabic mode must be RTL, English LTR.
+
+All content and UI labels must be translated and stored in i18n files (e.g., JSON).
+
+Persist language selection (cookie/localStorage).
+
+Date/time formatting should match language.
+
+3) Gallery / Pictures Exploration
+
+Gallery supports:
+
+Categories (e.g., Rooms, Lobby, Restaurant, Pool)
+
+Lightbox view with swipe on mobile
+
+Captions in EN/AR
+
+Admin can upload images and set category + captions.
+
+4) Reservation Requirements
+
+Create a reservation flow with these booking types:
+
+Booking Types
+
+Daily booking: time slots from 11:00 AM to 9:00 PM
+
+Night reservation: from 10:00 PM to next day 9:00 AM
+
+Full day: entire day (define as 11:00 AM to next day 9:00 AM OR 24h — implement as a configurable rule in settings)
+
+Reservation Form Fields
+
+Full name
+
+Mobile number
+
+Email
+
+Nationality (optional)
+
+Number of guests
+
+Booking type (Daily / Night / Full day)
+
+Date selection:
+
+For Daily: choose date + choose a time slot (generate slots between 11:00–21:00)
+
+For Night: choose “night date” (start at 22:00) and auto compute end next day 09:00
+
+For Full day: choose date (auto compute range based on rule)
+
+Special requests (textarea)
+
+Upload payment certificate (image/pdf)
+
+Checkbox: “I agree to Terms & Conditions” (required)
+
+Submit button
+
+Validation
+
+Must not submit unless terms checkbox is checked.
+
+Validate email/phone formats.
+
+Validate date is not in the past.
+
+Validate file type/size (e.g., max 10MB; jpg/png/pdf).
+
+5) Availability & Conflict Rules (Critical)
+
+Implement a booking availability engine:
+
+Store reservations with startDateTime and endDateTime.
+
+On submit, check if requested date/time overlaps existing Approved reservations.
+
+If overlaps → show user-friendly error in selected language.
+
+Also prevent “reserved before period”:
+
+Add a configurable minimum advance time rule, e.g. cannot book within X hours (set default 2 hours). If request is too soon → reject submission with message.
+
+6) Reservation Status Workflow
+
+Reservation statuses:
+
+Pending (submitted by visitor)
+
+Approved (admin approves)
+
+Rejected (admin rejects)
+
+Cancelled (optional, if you want later)
+
+Flow:
+
+Visitor submits → create Pending reservation + upload payment certificate stored securely.
+
+Admin reviews:
+
+Approve: set status to Approved and send confirmation email to visitor.
+
+Reject: set status to Rejected and optionally send rejection email with reason.
+
+7) Email Notifications
+
+Send emails via SMTP (or a provider like SendGrid—implement via environment variables).
+Emails needed:
+
+To visitor after admin approval: “Your reservation is confirmed” with details (booking type, start/end, reference number)
+
+Optional: notify hotel admin on new pending reservation
+
+Use templates supporting EN/AR.
+
+8) Feedback Module
+
+Create feedback form:
+
+Name (optional)
+
+Email (optional)
+
+Rating 1–5
+
+Message
+
+Submit → store in DB + show thank-you message (EN/AR)
+Admin can view feedback list.
+
+9) Social Contact Buttons
+
+Show floating or prominent buttons/links:
+
+WhatsApp “Chat Now” (use wa.me link, number from config)
+
+Instagram profile link
+
+Facebook page link
+These must be clickable on mobile and open correct apps when possible.
+
+10) Security, Storage, and Admin Auth
+
+Admin login (simple credential auth + session/JWT).
+
+File upload storage:
+
+Use local storage for dev, and support S3-compatible storage for prod (configurable).
+
+Store file URL/path in DB.
+
+Sanitize all inputs; protect admin routes.
+
+Rate-limit public form submissions (basic).
+
+11) Data Models (Database)
+
+Create tables/models:
+
+Reservation:
+
+id, referenceCode, name, phone, email, guests, bookingType
+
+startDateTime, endDateTime
+
+paymentFileUrl
+
+status (Pending/Approved/Rejected)
+
+createdAt, updatedAt
+
+adminNotes, rejectionReason (optional)
+
+Feedback:
+
+id, name, email, rating, message, createdAt
+
+GalleryImage:
+
+id, imageUrl, category
+
+captionEn, captionAr
+
+createdAt
+
+SiteSettings:
+
+whatsappNumber, instagramUrl, facebookUrl
+
+minAdvanceHours
+
+fullDayRule
+
+12) UX/UI Requirements
+
+Clean hotel-style design, modern typography, clear CTAs.
+
+Mobile-first layout (buttons large, forms easy).
+
+Calendar/date picker and time slot selector.
+
+Success/error toasts in EN/AR.
+
+Loading states and disabled submit while uploading file.
+
+13) Deliverables
+
+Full source code
+
+.env.example with required variables (DB, SMTP, admin credentials, storage config)
+
+Seed data for gallery sample images (placeholders)
+
+README with setup steps, run locally, and deploy instructions
+
+14) Acceptance Criteria
+
+User can browse gallery images smoothly on mobile.
+
+User can submit a reservation only after accepting terms.
+
+System blocks overlapping reservations.
+
+System blocks bookings that violate minimum advance time.
+
+User can upload payment certificate.
+
+Admin can approve and then visitor receives confirmation email.
+
+Full bilingual EN/AR UI with correct RTL behavior.
