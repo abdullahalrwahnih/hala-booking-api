@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
   SelectContent,
@@ -24,9 +26,9 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { format } from "date-fns";
+import { format, isSameDay } from "date-fns";
 import { ar, enUS } from "date-fns/locale";
-import { Eye, Check, X, Download, User, Phone, Mail, Calendar, Users, FileText } from "lucide-react";
+import { Eye, Check, X, Download, User, Phone, Mail, Calendar, Users, FileText, List, CalendarDays } from "lucide-react";
 import type { Reservation } from "@shared/schema";
 
 export default function AdminReservations() {
@@ -38,6 +40,8 @@ export default function AdminReservations() {
   const [selectedReservation, setSelectedReservation] = useState<Reservation | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [showRejectDialog, setShowRejectDialog] = useState(false);
+  const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
 
   const { data: reservations, isLoading } = useQuery<Reservation[]>({
     queryKey: ["/api/admin/reservations", { status: statusFilter }],
@@ -101,6 +105,16 @@ export default function AdminReservations() {
     statusFilter === "all" || r.status === statusFilter
   );
 
+  const getReservationsForDate = (date: Date) => {
+    return reservations?.filter(r => 
+      isSameDay(new Date(r.startDateTime), date)
+    ) || [];
+  };
+
+  const reservationDates = reservations?.map(r => new Date(r.startDateTime)) || [];
+
+  const selectedDateReservations = selectedDate ? getReservationsForDate(selectedDate) : [];
+
   return (
     <AdminLayout>
       <div className="space-y-6">
@@ -109,20 +123,111 @@ export default function AdminReservations() {
             {t.admin.reservations}
           </h1>
           
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder={t.admin.filterByStatus} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{t.admin.all}</SelectItem>
-              <SelectItem value="pending">{t.admin.pending}</SelectItem>
-              <SelectItem value="approved">{t.admin.approved}</SelectItem>
-              <SelectItem value="rejected">{t.admin.rejected}</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-4">
+            <Tabs value={viewMode} onValueChange={(v) => setViewMode(v as "list" | "calendar")}>
+              <TabsList>
+                <TabsTrigger value="list" className="gap-2">
+                  <List className="w-4 h-4" />
+                  {language === "ar" ? "قائمة" : "List"}
+                </TabsTrigger>
+                <TabsTrigger value="calendar" className="gap-2">
+                  <CalendarDays className="w-4 h-4" />
+                  {language === "ar" ? "تقويم" : "Calendar"}
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder={t.admin.filterByStatus} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t.admin.all}</SelectItem>
+                <SelectItem value="pending">{t.admin.pending}</SelectItem>
+                <SelectItem value="approved">{t.admin.approved}</SelectItem>
+                <SelectItem value="rejected">{t.admin.rejected}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
-        {isLoading ? (
+        {viewMode === "calendar" ? (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <CalendarDays className="w-5 h-5" />
+                  {language === "ar" ? "تقويم الحجوزات" : "Reservations Calendar"}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CalendarComponent
+                  mode="single"
+                  selected={selectedDate}
+                  onSelect={setSelectedDate}
+                  locale={dateLocale}
+                  className="rounded-md border"
+                  modifiers={{
+                    booked: reservationDates,
+                  }}
+                  modifiersStyles={{
+                    booked: {
+                      backgroundColor: "hsl(var(--primary))",
+                      color: "hsl(var(--primary-foreground))",
+                      borderRadius: "50%",
+                    },
+                  }}
+                />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  {selectedDate
+                    ? format(selectedDate, "PPP", { locale: dateLocale })
+                    : language === "ar" ? "اختر تاريخاً" : "Select a date"}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {selectedDateReservations.length > 0 ? (
+                  <div className="space-y-4">
+                    {selectedDateReservations.map((reservation) => (
+                      <div 
+                        key={reservation.id} 
+                        className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium">{reservation.name}</span>
+                            {getStatusBadge(reservation.status)}
+                          </div>
+                          <div className="text-sm text-muted-foreground">
+                            {getBookingTypeLabel(reservation.bookingType)} - {reservation.guests} {language === "ar" ? "ضيوف" : "guests"}
+                          </div>
+                          <div className="text-sm text-muted-foreground">
+                            {format(new Date(reservation.startDateTime), "p", { locale: dateLocale })} - {format(new Date(reservation.endDateTime), "p", { locale: dateLocale })}
+                          </div>
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSelectedReservation(reservation)}
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-center py-8">
+                    {language === "ar" ? "لا توجد حجوزات في هذا التاريخ" : "No reservations on this date"}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        ) : isLoading ? (
           <div className="space-y-4">
             {Array.from({ length: 5 }).map((_, i) => (
               <Skeleton key={i} className="h-24 w-full" />

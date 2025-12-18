@@ -133,7 +133,7 @@ export const reservationFormSchema = z.object({
   phone: z.string().min(8, "Please enter a valid phone number"),
   email: z.string().email("Please enter a valid email address"),
   nationality: z.string().optional(),
-  guests: z.number().min(1, "At least 1 guest required").max(50, "Maximum 50 guests"),
+  guests: z.number().min(1, "At least 1 guest required").max(15, "Sorry but the max number is 15"),
   bookingType: z.enum(["daily", "night", "full_day"]),
   date: z.date(),
   timeSlot: z.string().optional(),
