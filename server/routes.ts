@@ -244,9 +244,11 @@ export async function registerRoutes(
   app.post("/api/admin/login", async (req, res) => {
     try {
       const { username, password } = req.body;
+      const trimmedUsername = (username || "").trim();
+      const trimmedPassword = (password || "").trim();
 
       // Default admin credentials
-      if (username === "Hello123" && password === "Hello123") {
+      if (trimmedUsername === "Hello123" && trimmedPassword === "Hello123") {
         req.session.isAdmin = true;
         req.session.userId = "admin";
         req.session.save((err) => {
@@ -257,8 +259,8 @@ export async function registerRoutes(
           }
         });
       } else {
-        const user = await storage.getUserByUsername(username);
-        if (user && user.password === password && user.isAdmin) {
+        const user = await storage.getUserByUsername(trimmedUsername);
+        if (user && user.password === trimmedPassword && user.isAdmin) {
           req.session.isAdmin = true;
           req.session.userId = user.id;
           req.session.save((err) => {
