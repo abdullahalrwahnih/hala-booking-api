@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { AdminRoute } from "@/components/AdminRoute";
 import Home from "@/pages/Home";
 import Gallery from "@/pages/Gallery";
 import Booking from "@/pages/Booking";
@@ -19,6 +20,22 @@ import AdminGallery from "@/pages/admin/AdminGallery";
 import AdminSettings from "@/pages/admin/AdminSettings";
 import NotFound from "@/pages/not-found";
 
+function ProtectedAdminDashboard() {
+  return <AdminRoute><AdminDashboard /></AdminRoute>;
+}
+
+function ProtectedAdminReservations() {
+  return <AdminRoute><AdminReservations /></AdminRoute>;
+}
+
+function ProtectedAdminGallery() {
+  return <AdminRoute><AdminGallery /></AdminRoute>;
+}
+
+function ProtectedAdminSettings() {
+  return <AdminRoute><AdminSettings /></AdminRoute>;
+}
+
 function Router() {
   return (
     <Switch>
@@ -30,10 +47,10 @@ function Router() {
       <Route path="/terms" component={Terms} />
       <Route path="/privacy" component={Privacy} />
       <Route path="/admin/login" component={AdminLogin} />
-      <Route path="/admin" component={AdminDashboard} />
-      <Route path="/admin/reservations" component={AdminReservations} />
-      <Route path="/admin/gallery" component={AdminGallery} />
-      <Route path="/admin/settings" component={AdminSettings} />
+      <Route path="/admin" component={ProtectedAdminDashboard} />
+      <Route path="/admin/reservations" component={ProtectedAdminReservations} />
+      <Route path="/admin/gallery" component={ProtectedAdminGallery} />
+      <Route path="/admin/settings" component={ProtectedAdminSettings} />
       <Route component={NotFound} />
     </Switch>
   );

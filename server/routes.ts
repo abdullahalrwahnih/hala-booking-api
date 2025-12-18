@@ -226,7 +226,7 @@ export async function registerRoutes(
       const { username, password } = req.body;
 
       // Default admin credentials
-      if (username === "admin" && password === "admin123") {
+      if (username === "Hello123" && password === "Hello123") {
         req.session.isAdmin = true;
         req.session.userId = "admin";
         res.json({ success: true });

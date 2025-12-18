@@ -47,6 +47,9 @@ export function Footer() {
               <Link href="/privacy" className="text-muted-foreground hover:text-foreground text-sm transition-colors">
                 {t.nav.privacy}
               </Link>
+              <Link href="/admin/login" className="text-muted-foreground hover:text-foreground text-sm transition-colors" data-testid="link-admin-footer">
+                {language === "ar" ? "لوحة التحكم" : "Admin"}
+              </Link>
             </nav>
           </div>
 
