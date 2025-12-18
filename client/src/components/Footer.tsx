@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { useLanguage } from "@/lib/i18n";
 import { SiWhatsapp, SiInstagram, SiFacebook } from "react-icons/si";
+import logoImage from "@assets/generated_images/hala_chalet_resort_logo.png";
 
 export function Footer() {
   const { t, language } = useLanguage();
@@ -11,9 +12,12 @@ export function Footer() {
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
-            <h3 className="font-serif text-xl font-semibold mb-4">
-              {language === "ar" ? "المنتجع الفاخر" : "Luxury Resort"}
-            </h3>
+            <div className="flex items-center gap-3 mb-4">
+              <img src={logoImage} alt="Hala Chalet" className="h-12 w-12 object-contain" />
+              <h3 className="font-serif text-xl font-semibold">
+                {language === "ar" ? "هلا شاليه" : "Hala Chalet"}
+              </h3>
+            </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               {t.footer.description}
             </p>
@@ -81,7 +85,7 @@ export function Footer() {
         </div>
 
         <div className="border-t mt-8 pt-8 text-center text-sm text-muted-foreground">
-          <p>© {currentYear} {language === "ar" ? "المنتجع الفاخر" : "Luxury Resort"}. {t.footer.rights}.</p>
+          <p>© {currentYear} {language === "ar" ? "هلا شاليه" : "Hala Chalet"}. {t.footer.rights}.</p>
         </div>
       </div>
     </footer>

@@ -21,6 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { LayoutDashboard, CalendarCheck, Images, Settings, LogOut, Globe, Sun, Moon } from "lucide-react";
+import logoImage from "@assets/generated_images/hala_chalet_resort_logo.png";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -59,9 +60,13 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         <Sidebar>
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel className="font-serif text-lg px-4 py-6">
-                {language === "ar" ? "لوحة التحكم" : "Admin Panel"}
-              </SidebarGroupLabel>
+              <div className="flex items-center gap-3 px-4 py-6">
+                <img src={logoImage} alt="Hala Chalet" className="h-10 w-10 object-contain" />
+                <div>
+                  <p className="font-serif font-semibold">{language === "ar" ? "هلا شاليه" : "Hala Chalet"}</p>
+                  <p className="text-xs text-muted-foreground">{language === "ar" ? "لوحة التحكم" : "Admin Panel"}</p>
+                </div>
+              </div>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {menuItems.map((item) => (

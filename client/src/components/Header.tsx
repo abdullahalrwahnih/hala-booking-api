@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Menu, Globe, Sun, Moon, X } from "lucide-react";
+import logoImage from "@assets/generated_images/hala_chalet_resort_logo.png";
 
 export function Header() {
   const { language, setLanguage, t, dir } = useLanguage();
@@ -42,8 +43,9 @@ export function Header() {
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2">
+            <img src={logoImage} alt="Hala Chalet" className="h-10 w-10 object-contain" />
             <span className="font-serif text-xl font-semibold tracking-tight">
-              {language === "ar" ? "المنتجع الفاخر" : "Luxury Resort"}
+              {language === "ar" ? "هلا شاليه" : "Hala Chalet"}
             </span>
           </Link>
 
@@ -114,8 +116,9 @@ export function Header() {
               </SheetTrigger>
               <SheetContent side={dir === "rtl" ? "right" : "left"} className="w-80">
                 <SheetHeader>
-                  <SheetTitle className="font-serif">
-                    {language === "ar" ? "المنتجع الفاخر" : "Luxury Resort"}
+                  <SheetTitle className="font-serif flex items-center gap-2">
+                    <img src={logoImage} alt="Hala Chalet" className="h-8 w-8 object-contain" />
+                    {language === "ar" ? "هلا شاليه" : "Hala Chalet"}
                   </SheetTitle>
                 </SheetHeader>
                 <nav className="flex flex-col gap-2 mt-8">
