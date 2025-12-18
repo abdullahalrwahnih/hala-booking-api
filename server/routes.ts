@@ -5,6 +5,8 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { randomUUID } from "crypto";
+import session from "express-session";
+import MemoryStore from "memorystore";
 
 const uploadDir = "./uploads";
 if (!fs.existsSync(uploadDir)) {
@@ -109,6 +111,24 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   
+  // Session setup
+  const MemStore = MemoryStore(session);
+  app.use(
+    session({
+      secret: process.env.SESSION_SECRET || "hala-chalet-secret-key",
+      resave: false,
+      saveUninitialized: false,
+      cookie: {
+        secure: false,
+        maxAge: 24 * 60 * 60 * 1000, // 24 hours
+        httpOnly: true,
+      },
+      store: new MemStore({
+        checkPeriod: 86400000, // prune expired entries every 24h
+      }),
+    })
+  );
+
   app.use("/uploads", (req, res, next) => {
     const filePath = path.join(uploadDir, req.path);
     if (fs.existsSync(filePath)) {
@@ -229,13 +249,25 @@ export async function registerRoutes(
       if (username === "Hello123" && password === "Hello123") {
         req.session.isAdmin = true;
         req.session.userId = "admin";
-        res.json({ success: true });
+        req.session.save((err) => {
+          if (err) {
+            res.status(500).json({ message: "Session save failed" });
+          } else {
+            res.json({ success: true });
+          }
+        });
       } else {
         const user = await storage.getUserByUsername(username);
         if (user && user.password === password && user.isAdmin) {
           req.session.isAdmin = true;
           req.session.userId = user.id;
-          res.json({ success: true });
+          req.session.save((err) => {
+            if (err) {
+              res.status(500).json({ message: "Session save failed" });
+            } else {
+              res.json({ success: true });
+            }
+          });
         } else {
           res.status(401).json({ message: "Invalid credentials" });
         }
