@@ -80,12 +80,15 @@ export const translations = {
       submitBooking: "Submit Reservation",
       processing: "Processing...",
       successTitle: "Reservation Submitted!",
-      successMessage: "Your reservation has been submitted successfully. We will review it and contact you shortly.",
+      successMessage: "Thank you for your request at Hala Chalet. Our team is reviewing the details and will contact you shortly.",
       referenceCode: "Reference Code",
       bookAnother: "Book Another Stay",
       errorTitle: "Booking Error",
       dateConflict: "This time slot is not available. Please select a different date or time.",
       advanceError: "Bookings must be made at least 2 hours in advance.",
+      unavailableTitle: "Date Unavailable",
+      unavailableMessage: "Thank you for your interest in Hala Chalet. The selected date is fully booked due to high demand. We invite you to explore our upcoming available dates and look forward to welcoming you soon.",
+      tryAnotherDate: "Try Another Date",
     },
     // Feedback
     feedback: {
@@ -281,12 +284,15 @@ export const translations = {
       submitBooking: "إرسال الحجز",
       processing: "جاري المعالجة...",
       successTitle: "تم إرسال الحجز!",
-      successMessage: "تم إرسال حجزك بنجاح. سنراجعه ونتواصل معك قريباً.",
+      successMessage: "شكراً لطلبك في هلا شاليه. فريقنا يراجع التفاصيل وسيتواصل معك قريباً.",
       referenceCode: "رقم المرجع",
       bookAnother: "حجز آخر",
       errorTitle: "خطأ في الحجز",
       dateConflict: "هذا الوقت غير متاح. يرجى اختيار تاريخ أو وقت آخر.",
       advanceError: "يجب إجراء الحجوزات قبل ساعتين على الأقل.",
+      unavailableTitle: "التاريخ غير متاح",
+      unavailableMessage: "شكراً لاهتمامك بهلا شاليه. التاريخ المحدد محجوز بالكامل بسبب الطلب الكبير. ندعوك لاستكشاف التواريخ المتاحة القادمة ونتطلع لاستقبالك قريباً.",
+      tryAnotherDate: "جرب تاريخاً آخر",
     },
     // Feedback
     feedback: {

@@ -149,7 +149,7 @@ export async function registerRoutes(
   });
 
   // Create reservation
-  app.post("/api/reservations", upload.single("paymentFile"), async (req, res) => {
+  app.post("/api/reservations", async (req, res) => {
     try {
       const { name, phone, email, nationality, guests, bookingType, date, timeSlot, specialRequests, termsAccepted } = req.body;
 
@@ -157,7 +157,7 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Missing required fields" });
       }
 
-      if (termsAccepted !== "true") {
+      if (termsAccepted !== true && termsAccepted !== "true") {
         return res.status(400).json({ message: "You must accept the terms and conditions" });
       }
 
@@ -171,10 +171,14 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Bookings must be made at least 2 hours in advance" });
       }
 
-      // Check availability
+      // Check availability - return specific message if not available
       const isAvailable = await storage.checkAvailability(start, end);
       if (!isAvailable) {
-        return res.status(400).json({ message: "This time slot is not available" });
+        return res.status(409).json({ 
+          success: false,
+          unavailable: true,
+          message: "Thank you for your interest in Hala Chalet. The selected date is fully booked due to high demand. We invite you to explore our upcoming available dates and look forward to welcoming you soon."
+        });
       }
 
       const reservation = await storage.createReservation({
@@ -187,15 +191,19 @@ export async function registerRoutes(
         startDateTime: start,
         endDateTime: end,
         specialRequests: specialRequests || null,
-        paymentFileUrl: req.file ? `/uploads/${req.file.filename}` : null,
-        paymentFileName: req.file?.originalname || null,
+        paymentFileUrl: null,
+        paymentFileName: null,
         status: "pending",
         termsAccepted: true,
         adminNotes: null,
         rejectionReason: null,
       });
 
-      res.json({ success: true, referenceCode: reservation.referenceCode });
+      res.json({ 
+        success: true, 
+        referenceCode: reservation.referenceCode,
+        message: "Thank you for your request at Hala Chalet. Our team is reviewing the details and will contact you shortly."
+      });
     } catch (error) {
       console.error("Reservation error:", error);
       res.status(500).json({ message: "Failed to create reservation" });

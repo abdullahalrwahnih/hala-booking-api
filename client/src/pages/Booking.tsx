@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -17,9 +17,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { reservationFormSchema, type ReservationFormData } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import { format, addDays, setHours, setMinutes } from "date-fns";
+import { format } from "date-fns";
 import { ar, enUS } from "date-fns/locale";
-import { CalendarIcon, Upload, CheckCircle, Clock, Sun, Moon } from "lucide-react";
+import { CalendarIcon, CheckCircle, Clock, Sun, Moon, XCircle } from "lucide-react";
 import { Link } from "wouter";
 
 import poolImage from "@assets/bd70bbb0-9ba4-4614-a5f9-bd84b71f30b6_1766093334608.JPG";
@@ -32,9 +32,8 @@ export default function Booking() {
   const { t, language, dir } = useLanguage();
   const { toast } = useToast();
   const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [bookingUnavailable, setBookingUnavailable] = useState(false);
   const [referenceCode, setReferenceCode] = useState("");
-  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [uploadedFilePreview, setUploadedFilePreview] = useState<string | null>(null);
 
   const dateLocale = language === "ar" ? ar : enUS;
 
@@ -59,38 +58,37 @@ export default function Booking() {
 
   const mutation = useMutation({
     mutationFn: async (data: ReservationFormData) => {
-      const formData = new FormData();
-      
-      Object.entries(data).forEach(([key, value]) => {
-        if (key === "date" && value) {
-          formData.append(key, (value as Date).toISOString());
-        } else if (value !== undefined && value !== null) {
-          formData.append(key, String(value));
-        }
-      });
-      
-      if (uploadedFile) {
-        formData.append("paymentFile", uploadedFile);
-      }
+      const payload = {
+        ...data,
+        date: data.date?.toISOString(),
+      };
 
       const response = await fetch("/api/reservations", {
         method: "POST",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
       });
 
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Failed to submit reservation");
+      const result = await response.json();
+
+      if (response.status === 409 && result.unavailable) {
+        return { unavailable: true, message: result.message };
       }
 
-      return response.json();
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to submit reservation");
+      }
+
+      return result;
     },
     onSuccess: (data) => {
-      setReferenceCode(data.referenceCode);
-      setBookingSuccess(true);
-      form.reset();
-      setUploadedFile(null);
-      setUploadedFilePreview(null);
+      if (data.unavailable) {
+        setBookingUnavailable(true);
+      } else {
+        setReferenceCode(data.referenceCode);
+        setBookingSuccess(true);
+        form.reset();
+      }
     },
     onError: (error: Error) => {
       toast({
@@ -101,42 +99,47 @@ export default function Booking() {
     },
   });
 
-  const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 10 * 1024 * 1024) {
-        toast({
-          title: "File too large",
-          description: "Maximum file size is 10MB",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      const validTypes = ["image/jpeg", "image/png", "application/pdf"];
-      if (!validTypes.includes(file.type)) {
-        toast({
-          title: "Invalid file type",
-          description: "Please upload JPG, PNG, or PDF files only",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      setUploadedFile(file);
-      if (file.type.startsWith("image/")) {
-        const reader = new FileReader();
-        reader.onload = () => setUploadedFilePreview(reader.result as string);
-        reader.readAsDataURL(file);
-      } else {
-        setUploadedFilePreview(null);
-      }
-    }
-  }, [toast]);
-
   const onSubmit = (data: ReservationFormData) => {
     mutation.mutate(data);
   };
+
+  const resetBookingState = () => {
+    setBookingSuccess(false);
+    setBookingUnavailable(false);
+    setReferenceCode("");
+  };
+
+  if (bookingUnavailable) {
+    return (
+      <Layout>
+        <section className="py-16 min-h-[70vh] flex items-center">
+          <div className="container mx-auto px-4">
+            <Card className="max-w-lg mx-auto text-center">
+              <CardContent className="pt-12 pb-8">
+                <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+                  <XCircle className="w-10 h-10 text-orange-600 dark:text-orange-400" />
+                </div>
+                <h2 className="font-serif text-2xl font-semibold mb-4" data-testid="text-booking-unavailable">
+                  {t.booking.unavailableTitle}
+                </h2>
+                <p className="text-muted-foreground mb-6 leading-relaxed">
+                  {t.booking.unavailableMessage}
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <Button onClick={resetBookingState} data-testid="button-try-another-date">
+                    {t.booking.tryAnotherDate}
+                  </Button>
+                  <Link href="/">
+                    <Button variant="outline">{t.nav.home}</Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+      </Layout>
+    );
+  }
 
   if (bookingSuccess) {
     return (
@@ -151,7 +154,7 @@ export default function Booking() {
                 <h2 className="font-serif text-2xl font-semibold mb-4" data-testid="text-booking-success">
                   {t.booking.successTitle}
                 </h2>
-                <p className="text-muted-foreground mb-6">
+                <p className="text-muted-foreground mb-6 leading-relaxed">
                   {t.booking.successMessage}
                 </p>
                 <div className="bg-muted rounded-lg p-4 mb-6">
@@ -161,7 +164,7 @@ export default function Booking() {
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <Button onClick={() => setBookingSuccess(false)} data-testid="button-book-another">
+                  <Button onClick={resetBookingState} data-testid="button-book-another">
                     {t.booking.bookAnother}
                   </Button>
                   <Link href="/">
@@ -435,48 +438,6 @@ export default function Booking() {
                       </FormItem>
                     )}
                   />
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-xl">{t.booking.paymentCertificate}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                    <input
-                      type="file"
-                      id="payment-file"
-                      accept=".jpg,.jpeg,.png,.pdf"
-                      onChange={handleFileChange}
-                      className="hidden"
-                      data-testid="input-payment-file"
-                    />
-                    <label
-                      htmlFor="payment-file"
-                      className="cursor-pointer flex flex-col items-center"
-                    >
-                      {uploadedFilePreview ? (
-                        <img
-                          src={uploadedFilePreview}
-                          alt="Payment preview"
-                          className="max-w-xs max-h-48 rounded-lg mb-4 object-contain"
-                        />
-                      ) : uploadedFile ? (
-                        <div className="p-4 bg-muted rounded-lg mb-4">
-                          <p className="font-medium">{uploadedFile.name}</p>
-                        </div>
-                      ) : (
-                        <Upload className="w-12 h-12 text-muted-foreground mb-4" />
-                      )}
-                      <p className="font-medium mb-1">
-                        {uploadedFile ? uploadedFile.name : t.booking.dragDrop}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {t.booking.uploadDesc}
-                      </p>
-                    </label>
-                  </div>
                 </CardContent>
               </Card>
 
