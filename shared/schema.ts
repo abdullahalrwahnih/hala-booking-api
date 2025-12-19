@@ -87,12 +87,25 @@ export const galleryImages = pgTable("gallery_images", {
 // Site settings table
 export const siteSettings = pgTable("site_settings", {
   id: varchar("id", { length: 36 }).primaryKey(),
+  // Contact Information
+  phoneNumber: text("phone_number"),
+  email: text("email"),
+  addressEn: text("address_en"),
+  addressAr: text("address_ar"),
+  // Social Media
   whatsappNumber: text("whatsapp_number"),
   instagramUrl: text("instagram_url"),
   facebookUrl: text("facebook_url"),
+  tiktokUrl: text("tiktok_url"),
+  youtubeUrl: text("youtube_url"),
+  // Location
+  googleMapsUrl: text("google_maps_url"),
+  googleMapsEmbedUrl: text("google_maps_embed_url"),
+  // Booking Settings
   minAdvanceHours: integer("min_advance_hours").default(2),
   fullDayStartHour: integer("full_day_start_hour").default(11),
   fullDayEndHour: integer("full_day_end_hour").default(9),
+  // Legal
   termsEn: text("terms_en"),
   termsAr: text("terms_ar"),
   privacyEn: text("privacy_en"),
