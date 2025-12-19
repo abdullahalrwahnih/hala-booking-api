@@ -5,11 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Waves, Bed, UtensilsCrossed, TreePalm, ArrowRight, ArrowLeft, Star } from "lucide-react";
 
-import poolImage from "@assets/bd70bbb0-9ba4-4614-a5f9-bd84b71f30b6_1766093334608.JPG";
-import roomImage from "@assets/d86b5c61-d3c5-496a-a8d0-9166f9e19578_1766093334608.JPG";
-import kitchenImage from "@assets/59dc92c5-c48f-4c71-afa8-84018454d3cb_1766093334607.JPG";
-import outdoorImage from "@assets/787aa1dd-879d-465c-ae74-6c3a5e0a6f1a_1766093334607.JPG";
-import livingImage from "@assets/b7379b8d-dad2-4396-af1d-a6d3fd0cd1e5_1766093334607.JPG";
+import poolImage from "@assets/2c85c9fb-4c9d-4b3a-a39c-4fc0fd50a348_1766144920672.JPG";
+import poolImage2 from "@assets/991e9f8e-905f-4c1c-811a-87d870af845e_1766144920675.JPG";
+import roomImage from "@assets/7ef56a8a-31f8-4cff-a5e8-0198eff3dbe7_1766144920673.JPG";
+import kitchenImage from "@assets/59dc92c5-c48f-4c71-afa8-84018454d3cb_2_1766144920674.JPG";
+import outdoorImage from "@assets/787aa1dd-879d-465c-ae74-6c3a5e0a6f1a_2_1766144920675.JPG";
+import livingImage from "@assets/b7379b8d-dad2-4396-af1d-a6d3fd0cd1e5_2_1766144920675.JPG";
 
 export default function Home() {
   const { t, language, dir } = useLanguage();
@@ -20,7 +21,7 @@ export default function Home() {
       icon: Waves,
       title: t.home.poolTitle,
       description: t.home.poolDesc,
-      image: poolImage,
+      image: poolImage2,
     },
     {
       icon: Bed,

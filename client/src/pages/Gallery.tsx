@@ -2,61 +2,66 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLanguage } from "@/lib/i18n";
 import { Layout } from "@/components/Layout";
-import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { GalleryImage } from "@shared/schema";
 
-import poolImage1 from "@assets/bd70bbb0-9ba4-4614-a5f9-bd84b71f30b6_1766093334608.JPG";
-import poolImage2 from "@assets/a7169333-acf0-427e-918b-5142138486e2_1766093334607.JPG";
-import roomImage1 from "@assets/d86b5c61-d3c5-496a-a8d0-9166f9e19578_1766093334608.JPG";
-import roomImage2 from "@assets/8eb0ac65-f27e-400f-b1ea-f8a8fad18485_1766093334606.JPG";
-import roomImage3 from "@assets/c468353c-7ed0-4c80-ad16-4d87706736e6_1766093334608.JPG";
-import kitchenImage1 from "@assets/59dc92c5-c48f-4c71-afa8-84018454d3cb_1766093334607.JPG";
-import kitchenImage2 from "@assets/de524f0e-a2a0-4563-8362-1f430935bdea_1766093334608.JPG";
-import outdoorImage from "@assets/787aa1dd-879d-465c-ae74-6c3a5e0a6f1a_1766093334607.JPG";
-import livingImage from "@assets/b7379b8d-dad2-4396-af1d-a6d3fd0cd1e5_1766093334607.JPG";
-import bathroomImage1 from "@assets/11eee954-e00e-4706-b9ba-643342f16046_1766093334607.JPG";
-import bathroomImage2 from "@assets/d9b98b66-5a5a-43c5-8e04-622112a6a799_1766093334608.JPG";
+import image1 from "@assets/0a2b7d84-6a28-4632-8c92-a9810f2be5cf_1766144920661.JPG";
+import image2 from "@assets/2c85c9fb-4c9d-4b3a-a39c-4fc0fd50a348_1766144920672.JPG";
+import image3 from "@assets/4a0c252b-b252-4e9d-871b-e370c724b9dc_1766144920672.JPG";
+import image4 from "@assets/5a396b00-bde8-4818-a65d-ee0f2f27e7ed_1766144920672.JPG";
+import image5 from "@assets/6b9e11cf-c6c1-42ef-a65f-242b71111ae2_1766144920672.JPG";
+import image6 from "@assets/8db4e9a5-9c80-4bc0-9429-a36733e523b4_1766144920673.JPG";
+import image7 from "@assets/7ef56a8a-31f8-4cff-a5e8-0198eff3dbe7_1766144920673.JPG";
+import image8 from "@assets/8eb0ac65-f27e-400f-b1ea-f8a8fad18485_2_1766144920674.JPG";
+import image9 from "@assets/26eaaf4e-d015-41f3-a8a0-f6b8472c7683_1766144920674.JPG";
+import image10 from "@assets/59dc92c5-c48f-4c71-afa8-84018454d3cb_2_1766144920674.JPG";
+import image11 from "@assets/358c262e-8804-4529-bb0b-c1c90408c763_1766144920674.JPG";
+import image12 from "@assets/787aa1dd-879d-465c-ae74-6c3a5e0a6f1a_2_1766144920675.JPG";
+import image13 from "@assets/991e9f8e-905f-4c1c-811a-87d870af845e_1766144920675.JPG";
+import image14 from "@assets/b7379b8d-dad2-4396-af1d-a6d3fd0cd1e5_2_1766144920675.JPG";
+import image15 from "@assets/a7169333-acf0-427e-918b-5142138486e2_1766144920675.JPG";
+import image16 from "@assets/83693649-1a7e-4873-a629-8009f4250f48_1766144920676.JPG";
+import image17 from "@assets/bd70bbb0-9ba4-4614-a5f9-bd84b71f30b6_2_1766144920676.JPG";
+import image18 from "@assets/c468353c-7ed0-4c80-ad16-4d87706736e6_2_1766144920676.JPG";
+import image19 from "@assets/d246a30d-e73b-43e4-accd-4dfd02b7f874_1766144920677.JPG";
+import image20 from "@assets/de524f0e-a2a0-4563-8362-1f430935bdea_2_1766144920677.JPG";
 
 const defaultImages = [
-  { id: "1", imageUrl: poolImage1, category: "pool", captionEn: "Stunning night pool view", captionAr: "منظر المسبح الليلي المذهل" },
-  { id: "2", imageUrl: poolImage2, category: "pool", captionEn: "Poolside dining area", captionAr: "منطقة تناول الطعام بجانب المسبح" },
-  { id: "3", imageUrl: roomImage1, category: "rooms", captionEn: "Master bedroom with pool view", captionAr: "غرفة النوم الرئيسية مع إطلالة على المسبح" },
-  { id: "4", imageUrl: roomImage2, category: "rooms", captionEn: "Twin bedroom", captionAr: "غرفة نوم مزدوجة" },
-  { id: "5", imageUrl: roomImage3, category: "rooms", captionEn: "Bedroom with terrace access", captionAr: "غرفة نوم مع إطلالة على الشرفة" },
-  { id: "6", imageUrl: kitchenImage1, category: "restaurant", captionEn: "Modern kitchen with island", captionAr: "مطبخ حديث مع جزيرة" },
-  { id: "7", imageUrl: kitchenImage2, category: "restaurant", captionEn: "Fully equipped kitchen", captionAr: "مطبخ مجهز بالكامل" },
-  { id: "8", imageUrl: outdoorImage, category: "outdoor", captionEn: "Cozy outdoor seating", captionAr: "جلسة خارجية مريحة" },
-  { id: "9", imageUrl: livingImage, category: "lobby", captionEn: "Spacious living area", captionAr: "منطقة معيشة واسعة" },
-  { id: "10", imageUrl: bathroomImage1, category: "rooms", captionEn: "Modern bathroom", captionAr: "حمام حديث" },
-  { id: "11", imageUrl: bathroomImage2, category: "rooms", captionEn: "Elegant bathroom design", captionAr: "تصميم حمام أنيق" },
+  { id: "default-1", imageUrl: image1, captionEn: "Outdoor Shower", captionAr: "دش خارجي" },
+  { id: "default-2", imageUrl: image2, captionEn: "Pool Evening View", captionAr: "منظر المسبح المسائي" },
+  { id: "default-3", imageUrl: image3, captionEn: "Pool Area", captionAr: "منطقة المسبح" },
+  { id: "default-4", imageUrl: image4, captionEn: "Lounge Chairs", captionAr: "كراسي الاستلقاء" },
+  { id: "default-5", imageUrl: image5, captionEn: "Kids Play Area", captionAr: "منطقة ألعاب الأطفال" },
+  { id: "default-6", imageUrl: image6, captionEn: "Poolside Relaxation", captionAr: "استرخاء بجانب المسبح" },
+  { id: "default-7", imageUrl: image7, captionEn: "Twin Bedroom", captionAr: "غرفة نوم مزدوجة" },
+  { id: "default-8", imageUrl: image8, captionEn: "Guest Bedroom", captionAr: "غرفة نوم الضيوف" },
+  { id: "default-9", imageUrl: image9, captionEn: "Daytime Pool View", captionAr: "منظر المسبح النهاري" },
+  { id: "default-10", imageUrl: image10, captionEn: "Modern Kitchen", captionAr: "مطبخ حديث" },
+  { id: "default-11", imageUrl: image11, captionEn: "Pool with Slide", captionAr: "مسبح مع زحلوقة" },
+  { id: "default-12", imageUrl: image12, captionEn: "Outdoor Seating", captionAr: "جلسة خارجية" },
+  { id: "default-13", imageUrl: image13, captionEn: "Pool Panorama", captionAr: "بانوراما المسبح" },
+  { id: "default-14", imageUrl: image14, captionEn: "Living Room", captionAr: "غرفة المعيشة" },
+  { id: "default-15", imageUrl: image15, captionEn: "Dining Area", captionAr: "منطقة تناول الطعام" },
+  { id: "default-16", imageUrl: image16, captionEn: "Night Pool View", captionAr: "منظر المسبح الليلي" },
+  { id: "default-17", imageUrl: image17, captionEn: "Evening Atmosphere", captionAr: "أجواء المساء" },
+  { id: "default-18", imageUrl: image18, captionEn: "Master Bedroom", captionAr: "غرفة النوم الرئيسية" },
+  { id: "default-19", imageUrl: image19, captionEn: "Baby Room", captionAr: "غرفة الطفل" },
+  { id: "default-20", imageUrl: image20, captionEn: "Kitchen Area", captionAr: "منطقة المطبخ" },
 ];
 
 export default function Gallery() {
   const { t, language, dir } = useLanguage();
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const { data: apiImages, isLoading } = useQuery<GalleryImage[]>({
     queryKey: ["/api/gallery"],
   });
 
-  const images = apiImages && apiImages.length > 0 ? apiImages : defaultImages;
-
-  const categories = [
-    { value: "all", label: t.gallery.all },
-    { value: "rooms", label: t.gallery.rooms },
-    { value: "pool", label: t.gallery.pool },
-    { value: "restaurant", label: t.gallery.restaurant },
-    { value: "lobby", label: t.gallery.lobby },
-    { value: "outdoor", label: t.gallery.outdoor },
-  ];
-
-  const filteredImages = selectedCategory === "all" 
-    ? images 
-    : images.filter(img => img.category === selectedCategory);
+  const images = apiImages && apiImages.length > 0 
+    ? apiImages.map(img => ({ ...img, imageUrl: img.imageUrl }))
+    : defaultImages;
 
   const openLightbox = (index: number) => {
     setLightboxIndex(index);
@@ -68,17 +73,17 @@ export default function Gallery() {
 
   const goToPrevious = () => {
     if (lightboxIndex !== null) {
-      setLightboxIndex(lightboxIndex === 0 ? filteredImages.length - 1 : lightboxIndex - 1);
+      setLightboxIndex(lightboxIndex === 0 ? images.length - 1 : lightboxIndex - 1);
     }
   };
 
   const goToNext = () => {
     if (lightboxIndex !== null) {
-      setLightboxIndex(lightboxIndex === filteredImages.length - 1 ? 0 : lightboxIndex + 1);
+      setLightboxIndex(lightboxIndex === images.length - 1 ? 0 : lightboxIndex + 1);
     }
   };
 
-  const currentImage = lightboxIndex !== null ? filteredImages[lightboxIndex] : null;
+  const currentImage = lightboxIndex !== null ? images[lightboxIndex] : null;
 
   return (
     <Layout>
@@ -96,50 +101,32 @@ export default function Gallery() {
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-2 mb-10">
-            {categories.map((category) => (
-              <Button
-                key={category.value}
-                variant={selectedCategory === category.value ? "default" : "outline"}
-                onClick={() => setSelectedCategory(category.value)}
-                data-testid={`button-filter-${category.value}`}
-              >
-                {category.label}
-              </Button>
-            ))}
-          </div>
-
           {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {Array.from({ length: 9 }).map((_, i) => (
-                <Skeleton key={i} className="aspect-[4/3] rounded-lg" />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {Array.from({ length: 12 }).map((_, i) => (
+                <Skeleton key={i} className="aspect-square rounded-lg" />
               ))}
             </div>
-          ) : filteredImages.length === 0 ? (
+          ) : images.length === 0 ? (
             <div className="text-center py-12">
               <p className="text-muted-foreground">{t.gallery.noImages}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredImages.map((image, index) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {images.map((image, index) => (
                 <button
                   key={image.id}
                   onClick={() => openLightbox(index)}
-                  className="group relative aspect-[4/3] overflow-hidden rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                  className="group relative aspect-square overflow-hidden rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                   data-testid={`button-gallery-image-${image.id}`}
                 >
                   <img
                     src={image.imageUrl}
-                    alt={language === "ar" ? image.captionAr || "" : image.captionEn || ""}
+                    alt={language === "ar" ? (image.captionAr || "") : (image.captionEn || "")}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                     loading="lazy"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  <div className="absolute bottom-0 left-0 right-0 p-4 text-white transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                    <p className="text-sm font-medium">
-                      {language === "ar" ? image.captionAr : image.captionEn}
-                    </p>
-                  </div>
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
                 </button>
               ))}
             </div>
@@ -169,7 +156,7 @@ export default function Gallery() {
               
               <img
                 src={currentImage.imageUrl}
-                alt={language === "ar" ? currentImage.captionAr || "" : currentImage.captionEn || ""}
+                alt={language === "ar" ? (currentImage.captionAr || "") : (currentImage.captionEn || "")}
                 className="max-w-full max-h-[85vh] object-contain"
               />
               
@@ -186,7 +173,7 @@ export default function Gallery() {
                   {language === "ar" ? currentImage.captionAr : currentImage.captionEn}
                 </p>
                 <p className="text-sm text-white/70">
-                  {lightboxIndex !== null ? lightboxIndex + 1 : 0} / {filteredImages.length}
+                  {lightboxIndex !== null ? lightboxIndex + 1 : 0} / {images.length}
                 </p>
               </div>
             </div>
