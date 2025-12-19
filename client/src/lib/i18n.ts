@@ -89,6 +89,7 @@ export const translations = {
       unavailableTitle: "Date Unavailable",
       unavailableMessage: "Thank you for your interest in Hala Chalet. The selected date is fully booked due to high demand. We invite you to explore our upcoming available dates and look forward to welcoming you soon.",
       tryAnotherDate: "Try Another Date",
+      maxGuestsError: "Thank you for your interest in Hala Chalet. To ensure comfort, privacy, and the quality of the experience for all our guests, the maximum number of guests per reservation is 15.",
     },
     // Feedback
     feedback: {
@@ -293,6 +294,7 @@ export const translations = {
       unavailableTitle: "التاريخ غير متاح",
       unavailableMessage: "شكراً لاهتمامك بهلا شاليه. التاريخ المحدد محجوز بالكامل بسبب الطلب الكبير. ندعوك لاستكشاف التواريخ المتاحة القادمة ونتطلع لاستقبالك قريباً.",
       tryAnotherDate: "جرب تاريخاً آخر",
+      maxGuestsError: "شكراً لاهتمامك بهلا شاليه. لضمان الراحة والخصوصية وجودة التجربة لجميع ضيوفنا، الحد الأقصى لعدد الضيوف لكل حجز هو 15.",
     },
     // Feedback
     feedback: {

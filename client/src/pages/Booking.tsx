@@ -272,8 +272,19 @@ export default function Booking() {
                             {...field} 
                             type="number" 
                             min={1} 
-                            max={50}
-                            onChange={(e) => field.onChange(parseInt(e.target.value) || 1)}
+                            max={15}
+                            onChange={(e) => {
+                              const value = parseInt(e.target.value) || 1;
+                              if (value > 15) {
+                                toast({
+                                  title: language === "ar" ? "هلا شاليه" : "Hala Chalet",
+                                  description: t.booking.maxGuestsError,
+                                });
+                                field.onChange(15);
+                              } else {
+                                field.onChange(value);
+                              }
+                            }}
                             data-testid="input-guests"
                           />
                         </FormControl>
